@@ -67,38 +67,24 @@ inicial com o MySQL.
 ## CI/CD e configuração externa
 
 Os workflows [deploy_dokku_dev.yml](.github/workflows/deploy_dokku_dev.yml) e
-[deploy_dokku_prod.yml](.github/workflows/deploy_dokku_prod.yml) validam PRs
-para `develop` e `main` e publicam somente pushes nessas branches pela action
-oficial `dokku/github-action`. Cada deploy usa o SHA do evento, verifica
-novamente o HEAD da branch após obter o bloqueio e ignora uma execução obsoleta.
-A concorrência impede dois deploys simultâneos por ambiente; o GitHub mantém
-apenas uma execução pendente por grupo e uma nova pendente pode substituir
-outra. Se um deploy for interrompido, confira o estado da aplicação e do Dokku,
-e reexecute o workflow para o commit atual. O workflow não força o push: um
-push não fast-forward falha e exige intervenção, sem reescrever a branch do
-GitHub.
+[deploy_dokku_prod.yml](.github/workflows/deploy_dokku_prod.yml) publicam via
+`dokku/github-action@master` no host `m4rc310.com.br`. O workflow DEV roda em
+push para `develop` e PR com destino a `dokku`; o de produção roda em push para
+`main` e PR com destino a `dokku`. Ambos os eventos executam o deploy.
 
-Configure no GitHub os Environments `development` e `production`, cada um com:
+Como `branch` usa `${{ github.ref_name }}`, pushes publicam as branches de
+origem (`develop` ou `main`) no Dokku. Em PR, o valor é o ref de merge do GitHub
+(por exemplo, `123/merge`), publicado como branch no Dokku. Os dois workflows
+usam `--force`, que pode sobrescrever a branch remota de destino; os apps DEV e
+PROD devem ser exclusivos desses workflows.
 
-| Tipo     | Nome                    | Valor                                                                    |
-| -------- | ----------------------- | ------------------------------------------------------------------------ |
-| Variable | `DOKKU_HOST`            | Host SSH do Dokku, sem esquema ou caminho                                |
-| Variable | `DOKKU_APP_NAME`        | Nome da aplicação Dokku específica do ambiente                           |
-| Variable | `DOKKU_DEPLOY_BRANCH`   | Branch de deploy no Dokku, normalmente `master`                          |
-| Secret   | `DOKKU_SSH_PRIVATE_KEY` | Chave privada restrita ao destino                                        |
-| Variable | `DOKKU_SSH_HOST_KEY`    | Linha de chave pública do host, validada previamente por canal confiável |
-
-Provisionar esses valores e criar as aplicações Dokku são tarefas externas.
-O host key cadastrado deve incluir o hostname e a chave SSH no formato conhecido
-pela action, obtido e validado por um canal confiável antes de ser adicionado ao
-Environment. Nunca inclua os valores reais no repositório ou em logs. Configure
-proteção de branches, revisões e checks obrigatórios no GitHub; essas proteções
-ainda estão pendentes. A aprovação do Environment `production` também pode ser
-habilitada. Os workflows não foram conectados a um destino real.
-
-O deploy de produção assume `main`. Se a branch oficial do repositório for
-`master`, ajuste o gatilho, a verificação de HEAD e a documentação antes de
-habilitar o workflow.
+Configure no GitHub as variáveis `DOKKU_APP_DEV_NAME` e `DOKKU_APP_PROD_NAME`
+com os nomes das aplicações correspondentes, e o segredo
+`DOKKU_SSH_PRIVATE_KEY` com a chave privada autorizada no servidor. Não coloque
+valores sensíveis no repositório nem nos logs. A action e o checkout usam a
+referência móvel `@master`, conforme o padrão solicitado. Configure proteções
+de branch e revisão de PR no GitHub; essas configurações externas ainda estão
+pendentes. Os workflows não foram conectados nem executados contra o servidor.
 
 ## Fluxo Git
 
