@@ -1,0 +1,60 @@
+{
+  "openapi": "3.0.0",
+  "components": {
+    "examples": {},
+    "headers": {},
+    "parameters": {},
+    "requestBodies": {},
+    "responses": {},
+    "schemas": {
+      "IHealthResponse": {
+        "properties": {
+          "nr_status": {
+            "type": "number",
+            "format": "double"
+          },
+          "ds_mensagem": {
+            "type": "string"
+          }
+        },
+        "required": ["nr_status", "ds_mensagem"],
+        "type": "object",
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {}
+  },
+  "info": {
+    "title": "mls-utils-api",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "GetHealth",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IHealthResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Verifica se a aplicação está respondendo.",
+        "tags": ["Health"],
+        "security": [],
+        "parameters": []
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/v1"
+    }
+  ]
+}

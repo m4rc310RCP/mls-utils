@@ -1,0 +1,100 @@
+name: Deploy development
+
+on:
+  pull_request:
+    branches: [develop]
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Setup pnpm
+        uses: pnpm/action-setup@7088e561eb65bb68695d245aa206f005ef30921d
+        with:
+          version: 12.14.0
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Generate tsoa artifacts
+        run: pnpm tsoa:gen
+      - name: Build
+        run: pnpm build
+      - name: Verify generated artifacts are committed and current
+        run: |
+          git ls-files --error-unmatch \
+            src/v1/@presentation/routes/routes.ts \
+            src/v1/@presentation/swagger.json
+          git diff --exit-code -- \
+            src/v1/@presentation/routes/routes.ts \
+            src/v1/@presentation/swagger.json
+
+  deploy:
+    name: Deploy to development
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: development
+    concurrency:
+      group: dokku-development
+      cancel-in-progress: false
+    env:
+      DOKKU_GIT_REMOTE_URL: ${{ vars.DOKKU_GIT_REMOTE_URL }}
+      DOKKU_DEPLOY_BRANCH: ${{ vars.DOKKU_DEPLOY_BRANCH }}
+      DOKKU_SSH_PRIVATE_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+      DOKKU_SSH_HOST_KEY: ${{ vars.DOKKU_SSH_HOST_KEY }}
+    steps:
+      - name: Checkout deploy commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Skip if a newer commit is already on develop
+        id: freshness
+        shell: bash
+        run: |
+          current_sha="$(git ls-remote origin refs/heads/develop | cut -f1)"
+          if [[ -z "$current_sha" ]]; then
+            echo "::error::Could not determine the current develop HEAD."
+            exit 1
+          fi
+          if [[ "$current_sha" != "$GITHUB_SHA" ]]; then
+            echo "Skipping stale deployment: event $GITHUB_SHA was replaced by $current_sha."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Deploy exact event commit to Dokku
+        if: steps.freshness.outputs.deploy == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${DOKKU_GIT_REMOTE_URL:?Missing DOKKU_GIT_REMOTE_URL in development environment}"
+          : "${DOKKU_DEPLOY_BRANCH:?Missing DOKKU_DEPLOY_BRANCH in development environment}"
+          : "${DOKKU_SSH_PRIVATE_KEY:?Missing DOKKU_SSH_PRIVATE_KEY in development environment}"
+          : "${DOKKU_SSH_HOST_KEY:?Missing DOKKU_SSH_HOST_KEY in development environment}"
+          if [[ ! "$DOKKU_DEPLOY_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "::error::DOKKU_DEPLOY_BRANCH contains unsupported characters."
+            exit 1
+          fi
+          key_file="$(mktemp)"
+          known_hosts_file="$(mktemp)"
+          trap 'rm -f "$key_file" "$known_hosts_file"' EXIT
+          printf '%s\n' "$DOKKU_SSH_PRIVATE_KEY" > "$key_file"
+          chmod 600 "$key_file"
+          printf '%s\n' "$DOKKU_SSH_HOST_KEY" > "$known_hosts_file"
+          ssh-keygen -F "$(printf '%s' "$DOKKU_GIT_REMOTE_URL" | sed -E 's#^[^@]+@([^:/]+).*#\1#; s#^ssh://([^@]+@)?([^:/]+).*#\2#')" \
+            -f "$known_hosts_file" >/dev/null
+          export GIT_SSH_COMMAND="ssh -i $key_file -o IdentitiesOnly=yes -o UserKnownHostsFile=$known_hosts_file -o StrictHostKeyChecking=yes"
+          git push "$DOKKU_GIT_REMOTE_URL" "$GITHUB_SHA:refs/heads/$DOKKU_DEPLOY_BRANCH"

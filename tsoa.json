@@ -1,0 +1,15 @@
+{
+  "entryFile": "src/v1/@presentation/server.ts",
+  "noImplicitAdditionalProperties": "throw-on-extras",
+  "controllerPathGlobs": ["src/v1/@presentation/controllers/**/*.ts"],
+  "spec": {
+    "outputDirectory": "src/v1/@presentation",
+    "specVersion": 3,
+    "basePath": "/v1",
+    "specFileBaseName": "swagger"
+  },
+  "routes": {
+    "basePath": "/v1",
+    "routesDir": "src/v1/@presentation/routes"
+  }
+}
