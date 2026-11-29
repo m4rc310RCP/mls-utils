@@ -21,10 +21,14 @@ desenvolvimento vazio, por exemplo `mysql://usuario:senha@localhost:3306/mls_uti
 Não versione o `.env` nem compartilhe credenciais. `PORT` é opcional (padrão
 `3000`) e `NODE_ENV` deve ser `development` localmente.
 
-O pnpm não executa scripts de instalação de dependências; o script opcional de
-telemetria de `@scarf/scarf` é ignorado. Antes de adicionar uma dependência que
-precise de script de instalação, revise seu comportamento e ajuste a política em
-`pnpm-workspace.yaml`.
+`pnpm-workspace.yaml` controla os scripts de instalação aprovados pelo pnpm 12.
+O projeto permite o postinstall de `@scarf/scarf`, que pode enviar telemetria de
+instalação. Revise qualquer script de dependência antes de autorizá-lo.
+
+O Dockerfile copia `pnpm-workspace.yaml` antes de instalar dependências nos
+estágios de build e runtime. Mantenha esse arquivo nessa cópia: se for omitido,
+o pnpm pode falhar com `ERR_PNPM_IGNORED_BUILDS` mesmo quando a instalação local
+funciona.
 
 Instale dependências e crie a tabela inicial:
 

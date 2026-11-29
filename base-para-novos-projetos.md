@@ -71,6 +71,12 @@ as dependências do projeto original. Inclua também os pacotes de tipos
 necessários, como `@types/node`, `@types/express`, `@types/cors` e  
 `@types/swagger-ui-express`.
 
+No pnpm 12, mantenha as permissões de scripts de dependências em
+`pnpm-workspace.yaml` usando `allowBuilds`, aprovando somente os pacotes que
+foram revisados. Se o projeto usa esse arquivo, copie-o para cada estágio Docker
+antes de executar `pnpm install`; sem a configuração, o pnpm pode rejeitar
+scripts com `ERR_PNPM_IGNORED_BUILDS`, mesmo que a instalação local funcione.
+
 Use `tsconfig.json` com `target: "ES2020"`, `module: "commonjs"`,  
 `rootDir: "src"`, `outDir: "dist"`, `strict: true`,  
 `experimentalDecorators: true`, `emitDecoratorMetadata: true`,  
@@ -422,6 +428,12 @@ como etapa explícita de implantação, não por sincronização automática. Cr
 `.dockerignore` para excluir arquivos `.env` reais, `node_modules`, `dist`,  
 logs e o diretório `.git` do contexto de build; não copie credenciais para a  
 imagem.
+
+Em todo estágio que instala dependências, copie `package.json`,
+`pnpm-lock.yaml` e `pnpm-workspace.yaml` antes de executar a instalação. Isso
+inclui tanto o estágio de compilação (`pnpm install --frozen-lockfile`) quanto
+o estágio runtime (`pnpm install --prod --frozen-lockfile`), para que ambos
+usem a mesma política de scripts aprovados do pnpm.
 
 ## 10\. Critérios de aceite e entrega
 
