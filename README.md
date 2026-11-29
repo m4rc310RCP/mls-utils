@@ -83,6 +83,20 @@ e `total_paginas`. A página padrão é `1`; o limite padrão é `20` e o máxim
 Cada município possui um distrito-sede, cujo código termina em `05`; esses
 registros são identificados por `in_municipio: true` na resposta de distritos.
 
+#### Fluxo para listar os distritos de um município
+
+Para ferramentas MCP ou assistentes que precisem responder quais distritos
+pertencem a um município informado pelo nome:
+
+1. Consulte `GET /v1/localidades/municipios?nome=<nome>`; inclua
+   `sg_estado=<UF>` quando conhecida para reduzir ambiguidades.
+2. Confirme o município exato nos resultados e use seu `id_municipio`. Se
+   houver municípios homônimos e a UF não estiver disponível, peça
+   esclarecimento em vez de escolher um arbitrariamente.
+3. Consulte `GET /v1/localidades/distritos?id_municipio=<id_municipio>`.
+   Percorra as páginas até `paginacao.total_paginas` para incluir todos os
+   distritos vinculados ao município.
+
 Os dados foram baixados da API de localidades do IBGE
 (`https://servicodados.ibge.gov.br/api/v1/localidades`) e estão versionados em
 `src/v1/@presentation/database/data/ibge-localidades.v1.json`. A aplicação não

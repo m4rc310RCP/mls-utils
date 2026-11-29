@@ -242,7 +242,7 @@
             }
           }
         },
-        "description": "Consulta distritos por nome, município ou UF.",
+        "description": "Consulta distritos por nome, município ou UF. Para listar todos os distritos\nde um município identificado pelo nome, primeiro consulte\nGET /v1/localidades/municipios com nome e, se necessário, sg_estado.\nConfirme o município correspondente, passe seu id_municipio nesta operação\ne percorra as páginas até paginacao.total_paginas para obter todos os\ndistritos vinculados. Se houver mais de um município com o mesmo nome e a\nUF não for conhecida, peça esclarecimento em vez de escolher um resultado.",
         "tags": ["Localidades"],
         "security": [],
         "parameters": [
@@ -265,7 +265,7 @@
             }
           },
           {
-            "description": "Filtra pelo código IBGE do município.",
+            "description": "Código IBGE do município; retorna todos os seus distritos.",
             "in": "query",
             "name": "id_municipio",
             "required": false,
@@ -312,7 +312,7 @@
             }
           }
         },
-        "description": "Consulta municípios por nome, estado ou UF.",
+        "description": "Consulta municípios por nome, estado ou UF. Use esta operação para resolver\no código id_municipio quando a solicitação informar o nome do município;\ndepois, consulte GET /v1/localidades/distritos com esse código para listar\nos distritos vinculados. Confira todas as páginas ao procurar o município\nexato e use a UF para desambiguar nomes repetidos.",
         "tags": ["Localidades"],
         "security": [],
         "parameters": [

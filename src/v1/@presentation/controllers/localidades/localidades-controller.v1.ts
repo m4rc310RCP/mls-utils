@@ -103,10 +103,16 @@ function addNameFilter<T extends ObjectLiteral>(
 @Tags("Localidades")
 export class LocalidadesController extends MController {
   /**
-   * Consulta distritos por nome, município ou UF.
+   * Consulta distritos por nome, município ou UF. Para listar todos os distritos
+   * de um município identificado pelo nome, primeiro consulte
+   * GET /v1/localidades/municipios com nome e, se necessário, sg_estado.
+   * Confirme o município correspondente, passe seu id_municipio nesta operação
+   * e percorra as páginas até paginacao.total_paginas para obter todos os
+   * distritos vinculados. Se houver mais de um município com o mesmo nome e a
+   * UF não for conhecida, peça esclarecimento em vez de escolher um resultado.
    * @param nome Busca parcial, sem diferenciar maiúsculas/minúsculas.
    * @param sg_estado Filtra pela sigla da unidade federativa.
-   * @param id_municipio Filtra pelo código IBGE do município.
+   * @param id_municipio Código IBGE do município; retorna todos os seus distritos.
    * @param pagina Página solicitada (padrão: 1).
    * @param limite Registros por página (padrão: 20; máximo: 100).
    */
@@ -165,7 +171,11 @@ export class LocalidadesController extends MController {
   }
 
   /**
-   * Consulta municípios por nome, estado ou UF.
+   * Consulta municípios por nome, estado ou UF. Use esta operação para resolver
+   * o código id_municipio quando a solicitação informar o nome do município;
+   * depois, consulte GET /v1/localidades/distritos com esse código para listar
+   * os distritos vinculados. Confira todas as páginas ao procurar o município
+   * exato e use a UF para desambiguar nomes repetidos.
    * @param nome Busca parcial, sem diferenciar maiúsculas/minúsculas.
    * @param sg_estado Filtra pela sigla da unidade federativa.
    * @param id_estado Filtra pelo código IBGE do estado.
