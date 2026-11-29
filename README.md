@@ -66,28 +66,35 @@ inicial com o MySQL.
 
 ## CI/CD e configuração externa
 
-Os workflows em `.github/workflows/` validam PRs para `develop` e `main` e
-publicam somente pushes nessas branches. Cada deploy usa o SHA do evento,
-verifica novamente o HEAD da branch após obter o bloqueio e ignora uma execução
-obsoleta. A concorrência impede dois deploys simultâneos por ambiente; o GitHub
-mantém apenas uma execução pendente por grupo e uma nova pendente pode substituir
+Os workflows [deploy_dokku_dev.yml](.github/workflows/deploy_dokku_dev.yml) e
+[deploy_dokku_prod.yml](.github/workflows/deploy_dokku_prod.yml) validam PRs
+para `develop` e `main` e publicam somente pushes nessas branches pela action
+oficial `dokku/github-action`. Cada deploy usa o SHA do evento, verifica
+novamente o HEAD da branch após obter o bloqueio e ignora uma execução obsoleta.
+A concorrência impede dois deploys simultâneos por ambiente; o GitHub mantém
+apenas uma execução pendente por grupo e uma nova pendente pode substituir
 outra. Se um deploy for interrompido, confira o estado da aplicação e do Dokku,
-e reexecute o workflow para o commit atual; não force push.
+e reexecute o workflow para o commit atual. O workflow não força o push: um
+push não fast-forward falha e exige intervenção, sem reescrever a branch do
+GitHub.
 
 Configure no GitHub os Environments `development` e `production`, cada um com:
 
-| Tipo     | Nome                    | Valor                                                              |
-| -------- | ----------------------- | ------------------------------------------------------------------ |
-| Variable | `DOKKU_GIT_REMOTE_URL`  | URL SSH da aplicação Dokku do ambiente                             |
-| Variable | `DOKKU_DEPLOY_BRANCH`   | Branch de deploy no Dokku, normalmente `master`                    |
-| Secret   | `DOKKU_SSH_PRIVATE_KEY` | Chave privada restrita ao destino                                  |
-| Variable | `DOKKU_SSH_HOST_KEY`    | Chave pública do host SSH previamente validada por canal confiável |
+| Tipo     | Nome                    | Valor                                                                    |
+| -------- | ----------------------- | ------------------------------------------------------------------------ |
+| Variable | `DOKKU_HOST`            | Host SSH do Dokku, sem esquema ou caminho                                |
+| Variable | `DOKKU_APP_NAME`        | Nome da aplicação Dokku específica do ambiente                           |
+| Variable | `DOKKU_DEPLOY_BRANCH`   | Branch de deploy no Dokku, normalmente `master`                          |
+| Secret   | `DOKKU_SSH_PRIVATE_KEY` | Chave privada restrita ao destino                                        |
+| Variable | `DOKKU_SSH_HOST_KEY`    | Linha de chave pública do host, validada previamente por canal confiável |
 
 Provisionar esses valores e criar as aplicações Dokku são tarefas externas.
-Nunca inclua os valores reais no repositório ou em logs. Configure proteção de
-branches, revisões e checks obrigatórios no GitHub; essas proteções ainda estão
-pendentes. A aprovação do Environment `production` também pode ser habilitada.
-Os workflows não foram conectados a um destino real.
+O host key cadastrado deve incluir o hostname e a chave SSH no formato conhecido
+pela action, obtido e validado por um canal confiável antes de ser adicionado ao
+Environment. Nunca inclua os valores reais no repositório ou em logs. Configure
+proteção de branches, revisões e checks obrigatórios no GitHub; essas proteções
+ainda estão pendentes. A aprovação do Environment `production` também pode ser
+habilitada. Os workflows não foram conectados a um destino real.
 
 O deploy de produção assume `main`. Se a branch oficial do repositório for
 `master`, ajuste o gatilho, a verificação de HEAD e a documentação antes de

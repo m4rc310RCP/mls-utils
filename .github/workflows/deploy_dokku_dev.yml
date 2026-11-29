@@ -1,4 +1,4 @@
-name: Deploy development
+name: Deploy to Dokku (development)
 
 on:
   pull_request:
@@ -50,7 +50,8 @@ jobs:
       group: dokku-development
       cancel-in-progress: false
     env:
-      DOKKU_GIT_REMOTE_URL: ${{ vars.DOKKU_GIT_REMOTE_URL }}
+      DOKKU_HOST: ${{ vars.DOKKU_HOST }}
+      DOKKU_APP_NAME: ${{ vars.DOKKU_APP_NAME }}
       DOKKU_DEPLOY_BRANCH: ${{ vars.DOKKU_DEPLOY_BRANCH }}
       DOKKU_SSH_PRIVATE_KEY: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
       DOKKU_SSH_HOST_KEY: ${{ vars.DOKKU_SSH_HOST_KEY }}
@@ -64,6 +65,7 @@ jobs:
         id: freshness
         shell: bash
         run: |
+          set -euo pipefail
           current_sha="$(git ls-remote origin refs/heads/develop | cut -f1)"
           if [[ -z "$current_sha" ]]; then
             echo "::error::Could not determine the current develop HEAD."
@@ -75,26 +77,41 @@ jobs:
           else
             echo "deploy=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Deploy exact event commit to Dokku
+      - name: Validate Dokku deployment configuration
         if: steps.freshness.outputs.deploy == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          : "${DOKKU_GIT_REMOTE_URL:?Missing DOKKU_GIT_REMOTE_URL in development environment}"
+          : "${DOKKU_HOST:?Missing DOKKU_HOST in development environment}"
+          : "${DOKKU_APP_NAME:?Missing DOKKU_APP_NAME in development environment}"
           : "${DOKKU_DEPLOY_BRANCH:?Missing DOKKU_DEPLOY_BRANCH in development environment}"
           : "${DOKKU_SSH_PRIVATE_KEY:?Missing DOKKU_SSH_PRIVATE_KEY in development environment}"
           : "${DOKKU_SSH_HOST_KEY:?Missing DOKKU_SSH_HOST_KEY in development environment}"
-          if [[ ! "$DOKKU_DEPLOY_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
-            echo "::error::DOKKU_DEPLOY_BRANCH contains unsupported characters."
+          if [[ ! "$DOKKU_HOST" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ || "$DOKKU_HOST" == *..* ]]; then
+            echo "::error::DOKKU_HOST must be a hostname without scheme, port, or path."
             exit 1
           fi
-          key_file="$(mktemp)"
+          if [[ ! "$DOKKU_APP_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
+            echo "::error::DOKKU_APP_NAME contains unsupported characters."
+            exit 1
+          fi
+          if ! git check-ref-format --branch "$DOKKU_DEPLOY_BRANCH" >/dev/null; then
+            echo "::error::DOKKU_DEPLOY_BRANCH is not a valid Git branch name."
+            exit 1
+          fi
           known_hosts_file="$(mktemp)"
-          trap 'rm -f "$key_file" "$known_hosts_file"' EXIT
-          printf '%s\n' "$DOKKU_SSH_PRIVATE_KEY" > "$key_file"
-          chmod 600 "$key_file"
+          trap 'rm -f "$known_hosts_file"' EXIT
           printf '%s\n' "$DOKKU_SSH_HOST_KEY" > "$known_hosts_file"
-          ssh-keygen -F "$(printf '%s' "$DOKKU_GIT_REMOTE_URL" | sed -E 's#^[^@]+@([^:/]+).*#\1#; s#^ssh://([^@]+@)?([^:/]+).*#\2#')" \
-            -f "$known_hosts_file" >/dev/null
-          export GIT_SSH_COMMAND="ssh -i $key_file -o IdentitiesOnly=yes -o UserKnownHostsFile=$known_hosts_file -o StrictHostKeyChecking=yes"
-          git push "$DOKKU_GIT_REMOTE_URL" "$GITHUB_SHA:refs/heads/$DOKKU_DEPLOY_BRANCH"
+          if ! ssh-keygen -F "$DOKKU_HOST" -f "$known_hosts_file" >/dev/null 2>&1; then
+            echo "::error::DOKKU_SSH_HOST_KEY has no verified entry for DOKKU_HOST."
+            exit 1
+          fi
+      - name: Push to Dokku
+        if: steps.freshness.outputs.deploy == 'true'
+        uses: dokku/github-action@06286975346ec9a8d3827e6c5329d0d159d4635d
+        with:
+          branch: ${{ vars.DOKKU_DEPLOY_BRANCH }}
+          ci_commit: ${{ github.sha }}
+          git_remote_url: ssh://dokku@${{ vars.DOKKU_HOST }}/${{ vars.DOKKU_APP_NAME }}
+          ssh_private_key: ${{ secrets.DOKKU_SSH_PRIVATE_KEY }}
+          ssh_host_key: ${{ vars.DOKKU_SSH_HOST_KEY }}
