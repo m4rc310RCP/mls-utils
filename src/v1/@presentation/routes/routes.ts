@@ -28,6 +28,17 @@ const models: TsoaRoute.Models = {
     additionalProperties: false,
   },
   // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
+  IPaginacao: {
+    dataType: "refObject",
+    properties: {
+      pagina: { dataType: "double", required: true },
+      limite: { dataType: "double", required: true },
+      total: { dataType: "double", required: true },
+      total_paginas: { dataType: "double", required: true },
+    },
+    additionalProperties: false,
+  },
+  // WARNING: This file was auto-generated with tsoa. Please do not modify it. Re-run tsoa to re-generate this file: https://github.com/lukeautry/tsoa
   IDistritosResponse: {
     dataType: "refObject",
     properties: {
@@ -38,6 +49,7 @@ const models: TsoaRoute.Models = {
         array: { dataType: "refObject", ref: "IDistrito" },
         required: true,
       },
+      paginacao: { ref: "IPaginacao", required: true },
     },
     additionalProperties: false,
   },
@@ -62,6 +74,7 @@ const models: TsoaRoute.Models = {
         array: { dataType: "refObject", ref: "IMunicipio" },
         required: true,
       },
+      paginacao: { ref: "IPaginacao", required: true },
     },
     additionalProperties: false,
   },
@@ -87,6 +100,7 @@ const models: TsoaRoute.Models = {
         array: { dataType: "refObject", ref: "IEstado" },
         required: true,
       },
+      paginacao: { ref: "IPaginacao", required: true },
     },
     additionalProperties: false,
   },
@@ -111,6 +125,7 @@ const models: TsoaRoute.Models = {
         array: { dataType: "refObject", ref: "IRegiao" },
         required: true,
       },
+      paginacao: { ref: "IPaginacao", required: true },
     },
     additionalProperties: false,
   },
@@ -142,7 +157,11 @@ export function RegisterRoutes(app: Router) {
     string,
     TsoaRoute.ParameterSchema
   > = {
+    nome: { in: "query", name: "nome", dataType: "string" },
+    sg_estado: { in: "query", name: "sg_estado", dataType: "string" },
     id_municipio: { in: "query", name: "id_municipio", dataType: "double" },
+    pagina: { in: "query", name: "pagina", dataType: "double" },
+    limite: { in: "query", name: "limite", dataType: "double" },
   };
   app.get(
     "/v1/localidades/distritos",
@@ -186,7 +205,11 @@ export function RegisterRoutes(app: Router) {
     string,
     TsoaRoute.ParameterSchema
   > = {
+    nome: { in: "query", name: "nome", dataType: "string" },
+    sg_estado: { in: "query", name: "sg_estado", dataType: "string" },
     id_estado: { in: "query", name: "id_estado", dataType: "double" },
+    pagina: { in: "query", name: "pagina", dataType: "double" },
+    limite: { in: "query", name: "limite", dataType: "double" },
   };
   app.get(
     "/v1/localidades/municipios",
@@ -230,7 +253,11 @@ export function RegisterRoutes(app: Router) {
     string,
     TsoaRoute.ParameterSchema
   > = {
+    nome: { in: "query", name: "nome", dataType: "string" },
+    sg_estado: { in: "query", name: "sg_estado", dataType: "string" },
     id_regiao: { in: "query", name: "id_regiao", dataType: "double" },
+    pagina: { in: "query", name: "pagina", dataType: "double" },
+    limite: { in: "query", name: "limite", dataType: "double" },
   };
   app.get(
     "/v1/localidades/estados",
@@ -273,7 +300,11 @@ export function RegisterRoutes(app: Router) {
   const argsLocalidadesController_getRegioes: Record<
     string,
     TsoaRoute.ParameterSchema
-  > = {};
+  > = {
+    nome: { in: "query", name: "nome", dataType: "string" },
+    pagina: { in: "query", name: "pagina", dataType: "double" },
+    limite: { in: "query", name: "limite", dataType: "double" },
+  };
   app.get(
     "/v1/localidades/regioes",
     ...fetchMiddlewares<RequestHandler>(LocalidadesController),

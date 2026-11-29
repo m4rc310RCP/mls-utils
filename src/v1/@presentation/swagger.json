@@ -33,6 +33,29 @@
         "type": "object",
         "additionalProperties": false
       },
+      "IPaginacao": {
+        "properties": {
+          "pagina": {
+            "type": "number",
+            "format": "double"
+          },
+          "limite": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_paginas": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": ["pagina", "limite", "total", "total_paginas"],
+        "type": "object",
+        "additionalProperties": false
+      },
       "IDistritosResponse": {
         "properties": {
           "nr_status": {
@@ -47,9 +70,12 @@
               "$ref": "#/components/schemas/IDistrito"
             },
             "type": "array"
+          },
+          "paginacao": {
+            "$ref": "#/components/schemas/IPaginacao"
           }
         },
-        "required": ["nr_status", "ds_mensagem", "dados"],
+        "required": ["nr_status", "ds_mensagem", "dados", "paginacao"],
         "type": "object",
         "additionalProperties": false
       },
@@ -85,9 +111,12 @@
               "$ref": "#/components/schemas/IMunicipio"
             },
             "type": "array"
+          },
+          "paginacao": {
+            "$ref": "#/components/schemas/IPaginacao"
           }
         },
-        "required": ["nr_status", "ds_mensagem", "dados"],
+        "required": ["nr_status", "ds_mensagem", "dados", "paginacao"],
         "type": "object",
         "additionalProperties": false
       },
@@ -126,9 +155,12 @@
               "$ref": "#/components/schemas/IEstado"
             },
             "type": "array"
+          },
+          "paginacao": {
+            "$ref": "#/components/schemas/IPaginacao"
           }
         },
-        "required": ["nr_status", "ds_mensagem", "dados"],
+        "required": ["nr_status", "ds_mensagem", "dados", "paginacao"],
         "type": "object",
         "additionalProperties": false
       },
@@ -163,9 +195,12 @@
               "$ref": "#/components/schemas/IRegiao"
             },
             "type": "array"
+          },
+          "paginacao": {
+            "$ref": "#/components/schemas/IPaginacao"
           }
         },
-        "required": ["nr_status", "ds_mensagem", "dados"],
+        "required": ["nr_status", "ds_mensagem", "dados", "paginacao"],
         "type": "object",
         "additionalProperties": false
       },
@@ -207,13 +242,52 @@
             }
           }
         },
-        "description": "Lista os distritos. Pode filtrar por município.",
+        "description": "Consulta distritos por nome, município ou UF.",
         "tags": ["Localidades"],
         "security": [],
         "parameters": [
           {
+            "description": "Busca parcial, sem diferenciar maiúsculas/minúsculas.",
+            "in": "query",
+            "name": "nome",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtra pela sigla da unidade federativa.",
+            "in": "query",
+            "name": "sg_estado",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtra pelo código IBGE do município.",
             "in": "query",
             "name": "id_municipio",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Página solicitada (padrão: 1).",
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Registros por página (padrão: 20; máximo: 100).",
+            "in": "query",
+            "name": "limite",
             "required": false,
             "schema": {
               "format": "double",
@@ -238,13 +312,52 @@
             }
           }
         },
-        "description": "Lista os municípios. Pode filtrar por estado.",
+        "description": "Consulta municípios por nome, estado ou UF.",
         "tags": ["Localidades"],
         "security": [],
         "parameters": [
           {
+            "description": "Busca parcial, sem diferenciar maiúsculas/minúsculas.",
+            "in": "query",
+            "name": "nome",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtra pela sigla da unidade federativa.",
+            "in": "query",
+            "name": "sg_estado",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtra pelo código IBGE do estado.",
             "in": "query",
             "name": "id_estado",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Página solicitada (padrão: 1).",
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Registros por página (padrão: 20; máximo: 100).",
+            "in": "query",
+            "name": "limite",
             "required": false,
             "schema": {
               "format": "double",
@@ -269,13 +382,52 @@
             }
           }
         },
-        "description": "Lista os estados. Pode filtrar por região.",
+        "description": "Consulta estados por nome, UF ou região.",
         "tags": ["Localidades"],
         "security": [],
         "parameters": [
           {
+            "description": "Busca parcial, sem diferenciar maiúsculas/minúsculas.",
+            "in": "query",
+            "name": "nome",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtra pela sigla da unidade federativa.",
+            "in": "query",
+            "name": "sg_estado",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filtra pelo código IBGE da região.",
             "in": "query",
             "name": "id_regiao",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Página solicitada (padrão: 1).",
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Registros por página (padrão: 20; máximo: 100).",
+            "in": "query",
+            "name": "limite",
             "required": false,
             "schema": {
               "format": "double",
@@ -300,10 +452,40 @@
             }
           }
         },
-        "description": "Lista as regiões geográficas do Brasil.",
+        "description": "Consulta regiões por nome.",
         "tags": ["Localidades"],
         "security": [],
-        "parameters": []
+        "parameters": [
+          {
+            "description": "Busca parcial, sem diferenciar maiúsculas/minúsculas.",
+            "in": "query",
+            "name": "nome",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Página solicitada (padrão: 1).",
+            "in": "query",
+            "name": "pagina",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          },
+          {
+            "description": "Registros por página (padrão: 20; máximo: 100).",
+            "in": "query",
+            "name": "limite",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          }
+        ]
       }
     },
     "/health": {

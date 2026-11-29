@@ -1,4 +1,5 @@
 import { IHealthResponse } from "./health-dto.v1";
+import { IPaginacao } from "./paginacao-dto.v1";
 
 export interface IRegiao {
   id_regiao: number;
@@ -28,16 +29,20 @@ export interface IDistrito {
 
 export interface IRegioesResponse extends IHealthResponse {
   dados: IRegiao[];
+  paginacao: IPaginacao;
 }
 
 export interface IEstadosResponse extends IHealthResponse {
   dados: IEstado[];
+  paginacao: IPaginacao;
 }
 
 export interface IMunicipiosResponse extends IHealthResponse {
   dados: IMunicipio[];
+  paginacao: IPaginacao;
 }
 
 export interface IDistritosResponse extends IHealthResponse {
   dados: IDistrito[];
+  paginacao: IPaginacao;
 }

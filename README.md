@@ -63,20 +63,25 @@ encerramento por `SIGINT` e `SIGTERM` fecha o servidor e a conexão.
 
 - `GET /v1/health`: público, HTTP 200 e
   `{"nr_status":200,"ds_mensagem":"OK"}`.
-- `GET /v1/localidades/distritos?id_municipio=<id>`: lista os distritos, com
-  filtro opcional por município.
-- `GET /v1/localidades/municipios?id_estado=<id>`: lista os municípios, com
-  filtro opcional por estado.
-- `GET /v1/localidades/estados?id_regiao=<id>`: lista os estados, com filtro
-  opcional por região.
-- `GET /v1/localidades/regioes`: lista as regiões geográficas.
+- `GET /v1/localidades/distritos`: aceita `nome`, `sg_estado`,
+  `id_municipio`, `pagina` e `limite`.
+- `GET /v1/localidades/municipios`: aceita `nome`, `sg_estado`, `id_estado`,
+  `pagina` e `limite`.
+- `GET /v1/localidades/estados`: aceita `nome`, `sg_estado`, `id_regiao`,
+  `pagina` e `limite`.
+- `GET /v1/localidades/regioes`: aceita `nome`, `pagina` e `limite`.
 - `GET /docs`: interface Swagger.
 - `GET /swagger`: especificação OpenAPI em JSON.
 
-As consultas retornam o envelope `{ "nr_status", "ds_mensagem", "dados" }` e
-estão ordenadas pelo código IBGE. Cada município possui um distrito-sede, cujo
-código termina em `05`; esses registros são identificados por
-`in_municipio: true` na resposta de distritos.
+As buscas por `nome` são parciais e não diferenciam maiúsculas de minúsculas.
+O filtro `sg_estado` usa a sigla da UF; em distritos e municípios filtra pelo
+estado, enquanto em estados consulta a própria sigla. As respostas são
+ordenadas pelo código IBGE e incluem `paginacao` com `pagina`, `limite`, `total`
+e `total_paginas`. A página padrão é `1`; o limite padrão é `20` e o máximo é
+`100`.
+
+Cada município possui um distrito-sede, cujo código termina em `05`; esses
+registros são identificados por `in_municipio: true` na resposta de distritos.
 
 Os dados foram baixados da API de localidades do IBGE
 (`https://servicodados.ibge.gov.br/api/v1/localidades`) e estão versionados em
