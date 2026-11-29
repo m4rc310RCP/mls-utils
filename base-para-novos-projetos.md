@@ -153,8 +153,10 @@ criados vazios. Adicione-os apenas quando houver uma necessidade real.
     Interfaces públicas seguem o padrão `IHealthResponse`.
 -   Nomeie tabelas explicitamente nos decorators, em maiúsculas com prefixo de  
     domínio, por exemplo `CAD_EXAMPLE`. Nomeie colunas explicitamente em  
-    snake\_case: `id_example`, `nm_example`, `dt_criacao`, `dt_transacao`.  
-    Propriedades TypeScript podem ter nomes em inglês, mapeados com `name`.
+    snake\_case, usando no máximo um `_`: `id_example`, `nm_example`,
+    `dt_criacao`, `dt_transacao`, `in_municipio`. Evite encadear palavras com
+    vários `_`, como `in_sede_municipal`. Propriedades TypeScript podem ter
+    nomes em inglês, mapeados com `name`.
 -   Nos contratos públicos preserve os nomes em português e os prefixos  
     estabelecidos quando aplicáveis: `id_` para identificador, `nm_` para nome,  
     `ds_` para descrição/mensagem, `dt_` para data, `in_` para indicador, `nr_`  

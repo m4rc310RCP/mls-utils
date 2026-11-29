@@ -1,8 +1,8 @@
 # mls-utils-api
 
-API base em Node.js 22, TypeScript, Express 5, tsoa, TypeORM e MySQL. Inclui
-uma entidade de exemplo, uma migração inicial, health check público e Swagger.
-Não contém CRUD nem regras de negócio.
+API em Node.js 22, TypeScript, Express 5, tsoa, TypeORM e MySQL. Inclui
+consultas públicas de localidades brasileiras, health check e Swagger. Não
+contém operações de escrita nem regras de negócio.
 
 ## Pré-requisitos
 
@@ -30,18 +30,20 @@ estágios de build e runtime. Mantenha esse arquivo nessa cópia: se for omitido
 o pnpm pode falhar com `ERR_PNPM_IGNORED_BUILDS` mesmo quando a instalação local
 funciona.
 
-Instale dependências e crie a tabela inicial:
+Instale dependências e aplique as migrações:
 
 ```sh
 pnpm install
 pnpm migration:run
 ```
 
-A migração versionada cria somente `CAD_EXAMPLE`. Ela deve ser revisada e
-executada em um banco de desenvolvimento vazio antes de promover o projeto. Não
-use `synchronize` nem aplique migrações automaticamente no deploy. Para gerar
-uma migração futura, conecte o data source ao banco de desenvolvimento correto,
-gere com um nome descritivo, revise o diff e valide `up`/`down`.
+As migrações criam `CAD_EXAMPLE` e as tabelas `CAD_REGIAO`, `CAD_ESTADO`,
+`CAD_MUNICIPIO` e `CAD_DISTRITO`, incluindo os dados de localidades. Revise e
+execute as migrações em um banco de desenvolvimento antes de promover o
+projeto. Não use `synchronize` nem aplique migrações automaticamente no deploy.
+Para gerar uma migração futura, conecte o data source ao banco de
+desenvolvimento correto, gere com um nome descritivo, revise o diff e valide
+`up`/`down`.
 
 ## Comandos
 
@@ -61,8 +63,27 @@ encerramento por `SIGINT` e `SIGTERM` fecha o servidor e a conexão.
 
 - `GET /v1/health`: público, HTTP 200 e
   `{"nr_status":200,"ds_mensagem":"OK"}`.
+- `GET /v1/localidades/distritos?id_municipio=<id>`: lista os distritos, com
+  filtro opcional por município.
+- `GET /v1/localidades/municipios?id_estado=<id>`: lista os municípios, com
+  filtro opcional por estado.
+- `GET /v1/localidades/estados?id_regiao=<id>`: lista os estados, com filtro
+  opcional por região.
+- `GET /v1/localidades/regioes`: lista as regiões geográficas.
 - `GET /docs`: interface Swagger.
 - `GET /swagger`: especificação OpenAPI em JSON.
+
+As consultas retornam o envelope `{ "nr_status", "ds_mensagem", "dados" }` e
+estão ordenadas pelo código IBGE. Cada município possui um distrito-sede, cujo
+código termina em `05`; esses registros são identificados por
+`in_municipio: true` na resposta de distritos.
+
+Os dados foram baixados da API de localidades do IBGE
+(`https://servicodados.ibge.gov.br/api/v1/localidades`) e estão versionados em
+`src/v1/@presentation/database/data/ibge-localidades.v1.json`. A aplicação não
+consulta a API externa em tempo de execução. Para atualizar os dados no futuro,
+revise um novo snapshot e crie uma nova migração, sem alterar snapshots já
+usados por migrações aplicadas.
 
 O health informa que a aplicação está respondendo; não verifica o banco em cada
 requisição. A aplicação só começa a escutar depois de estabelecer a conexão

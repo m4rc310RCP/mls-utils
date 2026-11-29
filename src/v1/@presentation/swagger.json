@@ -7,6 +7,168 @@
     "requestBodies": {},
     "responses": {},
     "schemas": {
+      "IDistrito": {
+        "properties": {
+          "id_distrito": {
+            "type": "number",
+            "format": "double"
+          },
+          "nm_distrito": {
+            "type": "string"
+          },
+          "id_municipio": {
+            "type": "number",
+            "format": "double"
+          },
+          "in_municipio": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id_distrito",
+          "nm_distrito",
+          "id_municipio",
+          "in_municipio"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "IDistritosResponse": {
+        "properties": {
+          "nr_status": {
+            "type": "number",
+            "format": "double"
+          },
+          "ds_mensagem": {
+            "type": "string"
+          },
+          "dados": {
+            "items": {
+              "$ref": "#/components/schemas/IDistrito"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["nr_status", "ds_mensagem", "dados"],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "IMunicipio": {
+        "properties": {
+          "id_municipio": {
+            "type": "number",
+            "format": "double"
+          },
+          "nm_municipio": {
+            "type": "string"
+          },
+          "id_estado": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": ["id_municipio", "nm_municipio", "id_estado"],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "IMunicipiosResponse": {
+        "properties": {
+          "nr_status": {
+            "type": "number",
+            "format": "double"
+          },
+          "ds_mensagem": {
+            "type": "string"
+          },
+          "dados": {
+            "items": {
+              "$ref": "#/components/schemas/IMunicipio"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["nr_status", "ds_mensagem", "dados"],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "IEstado": {
+        "properties": {
+          "id_estado": {
+            "type": "number",
+            "format": "double"
+          },
+          "nm_estado": {
+            "type": "string"
+          },
+          "sg_estado": {
+            "type": "string"
+          },
+          "id_regiao": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": ["id_estado", "nm_estado", "sg_estado", "id_regiao"],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "IEstadosResponse": {
+        "properties": {
+          "nr_status": {
+            "type": "number",
+            "format": "double"
+          },
+          "ds_mensagem": {
+            "type": "string"
+          },
+          "dados": {
+            "items": {
+              "$ref": "#/components/schemas/IEstado"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["nr_status", "ds_mensagem", "dados"],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "IRegiao": {
+        "properties": {
+          "id_regiao": {
+            "type": "number",
+            "format": "double"
+          },
+          "nm_regiao": {
+            "type": "string"
+          },
+          "sg_regiao": {
+            "type": "string"
+          }
+        },
+        "required": ["id_regiao", "nm_regiao", "sg_regiao"],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "IRegioesResponse": {
+        "properties": {
+          "nr_status": {
+            "type": "number",
+            "format": "double"
+          },
+          "ds_mensagem": {
+            "type": "string"
+          },
+          "dados": {
+            "items": {
+              "$ref": "#/components/schemas/IRegiao"
+            },
+            "type": "array"
+          }
+        },
+        "required": ["nr_status", "ds_mensagem", "dados"],
+        "type": "object",
+        "additionalProperties": false
+      },
       "IHealthResponse": {
         "properties": {
           "nr_status": {
@@ -30,6 +192,120 @@
     "contact": {}
   },
   "paths": {
+    "/localidades/distritos": {
+      "get": {
+        "operationId": "GetDistritos",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IDistritosResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lista os distritos. Pode filtrar por município.",
+        "tags": ["Localidades"],
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id_municipio",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          }
+        ]
+      }
+    },
+    "/localidades/municipios": {
+      "get": {
+        "operationId": "GetMunicipios",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IMunicipiosResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lista os municípios. Pode filtrar por estado.",
+        "tags": ["Localidades"],
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id_estado",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          }
+        ]
+      }
+    },
+    "/localidades/estados": {
+      "get": {
+        "operationId": "GetEstados",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IEstadosResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lista os estados. Pode filtrar por região.",
+        "tags": ["Localidades"],
+        "security": [],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "id_regiao",
+            "required": false,
+            "schema": {
+              "format": "double",
+              "type": "number"
+            }
+          }
+        ]
+      }
+    },
+    "/localidades/regioes": {
+      "get": {
+        "operationId": "GetRegioes",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IRegioesResponse"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lista as regiões geográficas do Brasil.",
+        "tags": ["Localidades"],
+        "security": [],
+        "parameters": []
+      }
+    },
     "/health": {
       "get": {
         "operationId": "GetHealth",
